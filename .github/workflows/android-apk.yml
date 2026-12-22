@@ -1,0 +1,52 @@
+name: FABTEX Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FABTEX_Android_SQLite_FINAL_HANDOFF.zip'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unpack FABTEX Android source
+        run: |
+          test -f FABTEX_Android_SQLite_FINAL_HANDOFF.zip || {
+            echo "Missing FABTEX_Android_SQLite_FINAL_HANDOFF.zip in repository root."
+            exit 1
+          }
+          mkdir source
+          unzip -q FABTEX_Android_SQLite_FINAL_HANDOFF.zip -d source
+          test -f source/build.gradle
+          test -d source/app
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: source
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FABTEX-Android-debug-APK
+          path: source/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
