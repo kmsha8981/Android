@@ -11,6 +11,7 @@ on:
       - 'tools/**'
       - 'app/**'
       - 'build.gradle'
+      - 'gradle.properties'
       - 'settings.gradle'
       - '.github/workflows/**'
 permissions:
