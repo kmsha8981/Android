@@ -3,11 +3,16 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'FABTEX_SingleHTML_Hybrid_LocalStorage.html'
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'modules/**'
+      - 'docs/**'
+      - 'tools/**'
       - 'app/**'
       - 'build.gradle'
       - 'settings.gradle'
-      - '.github/workflows/android-apk.yml'
+      - '.github/workflows/**'
 permissions:
   contents: read
 jobs:
@@ -29,10 +34,13 @@ jobs:
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Put repository HTML into Android app
+      - name: Copy complete FABTEX ERP source into Android assets
         run: |
           mkdir -p app/src/main/assets
-          cp FABTEX_SingleHTML_Hybrid_LocalStorage.html app/src/main/assets/index.html
+          cp index.html app/src/main/assets/index.html
+          cp -R css js modules app/src/main/assets/
+          if [ -d docs ]; then cp -R docs app/src/main/assets/; fi
+          if [ -d tools ]; then cp -R tools app/src/main/assets/; fi
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
