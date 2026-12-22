@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'FABTEX_Android_SQLite_FINAL_HANDOFF.zip'
+      - 'FABTEX_Android_SQLite_FINAL_HANDOFF*.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -25,14 +25,21 @@ jobs:
 
       - name: Unpack FABTEX Android source
         run: |
-          test -f FABTEX_Android_SQLite_FINAL_HANDOFF.zip || {
-            echo "Missing FABTEX_Android_SQLite_FINAL_HANDOFF.zip in repository root."
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name 'FABTEX_Android_SQLite_FINAL_HANDOFF*.zip' -print -quit)"
+          test -n "$ZIP_FILE" || {
+            echo "Missing FABTEX Android source ZIP in repository root."
             exit 1
           }
           mkdir source
-          unzip -q FABTEX_Android_SQLite_FINAL_HANDOFF.zip -d source
+          unzip -q "$ZIP_FILE" -d source
           test -f source/build.gradle
           test -d source/app
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
